@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身训练计划与记录系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💪 健身训练计划与记录系统</h1>
+        </header>
+        
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">概览</button>
+            <button class="tab-btn" data-tab="exercises">动作库</button>
+            <button class="tab-btn" data-tab="plans">训练计划</button>
+            <button class="tab-btn" data-tab="records">训练记录</button>
+            <button class="tab-btn" data-tab="progress">进度追踪</button>
+        </nav>
+
+        <main>
+            <section id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>本周训练</h3>
+                        <p class="stat-value" id="weeklyFrequency">0</p>
+                        <p class="stat-label">天</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>本月训练量</h3>
+                        <p class="stat-value" id="monthlyVolume">0</p>
+                        <p class="stat-label">kg</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>连续打卡</h3>
+                        <p class="stat-value" id="streak">0</p>
+                        <p class="stat-label">天</p>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="startQuickTraining()">🏃 开始自由训练</button>
+                    <button class="btn btn-success" onclick="generateReport()">📊 生成周报告</button>
+                    <button class="btn btn-secondary" onclick="recordWeight()">⚖️ 记录体重</button>
+                </div>
+
+                <div class="today-plan-section">
+                    <h3>今日训练计划</h3>
+                    <div id="todayPlanContent"></div>
+                </div>
+
+                <div class="weight-chart-section">
+                    <h3>体重与训练量趋势</h3>
+                    <canvas id="weightChart" width="800" height="300"></canvas>
+                </div>
+            </section>
+
+            <section id="exercises" class="tab-content">
+                <div class="section-header">
+                    <h2>动作库</h2>
+                    <button class="btn btn-primary" onclick="showAddExerciseModal()">+ 添加动作</button>
+                </div>
+                
+                <div class="filter-bar">
+                    <select id="muscleFilter" onchange="filterExercises()">
+                        <option value="">全部肌肉群</option>
+                        <option value="胸部">胸部</option>
+                        <option value="背部">背部</option>
+                        <option value="腿部">腿部</option>
+                        <option value="肩部">肩部</option>
+                        <option value="手臂">手臂</option>
+                        <option value="核心">核心</option>
+                    </select>
+                </div>
+                
+                <div class="exercises-grid" id="exercisesList"></div>
+            </section>
+
+            <section id="plans" class="tab-content">
+                <div class="section-header">
+                    <h2>训练计划</h2>
+                    <button class="btn btn-primary" onclick="showAddPlanModal()">+ 创建计划</button>
+                </div>
+                
+                <div class="plans-list" id="plansList"></div>
+            </section>
+
+            <section id="records" class="tab-content">
+                <div class="section-header">
+                    <h2>训练记录</h2>
+                    <button class="btn btn-primary" onclick="startQuickTraining()">+ 新增记录</button>
+                </div>
+                
+                <div class="records-list" id="recordsList"></div>
+            </section>
+
+            <section id="progress" class="tab-content">
+                <div class="section-header">
+                    <h2>进度追踪</h2>
+                    <select id="progressExercise" onchange="updateProgressChart()">
+                        <option value="">选择动作查看进度</option>
+                    </select>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="progressChart" width="800" height="400"></canvas>
+                </div>
+                
+                <div class="pr-list" id="prList">
+                    <h3>个人记录 (PR)</h3>
+                    <div id="prRecords"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="exerciseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加动作</h3>
+                <span class="close" onclick="closeModal('exerciseModal')">&times;</span>
+            </div>
+            <form onsubmit="saveExercise(event)">
+                <div class="form-group">
+                    <label>动作名称</label>
+                    <input type="text" id="exerciseName" required>
+                </div>
+                <div class="form-group">
+                    <label>肌肉群</label>
+                    <select id="exerciseMuscle" required>
+                        <option value="胸部">胸部</option>
+                        <option value="背部">背部</option>
+                        <option value="腿部">腿部</option>
+                        <option value="肩部">肩部</option>
+                        <option value="手臂">手臂</option>
+                        <option value="核心">核心</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>动作类型</label>
+                    <select id="exerciseType" required>
+                        <option value="力量">力量</option>
+                        <option value="自重">自重</option>
+                        <option value="有氧">有氧</option>
+                        <option value="核心">核心</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>视频URL (可选)</label>
+                    <input type="url" id="exerciseVideo">
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="planModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>创建训练计划</h3>
+                <span class="close" onclick="closeModal('planModal')">&times;</span>
+            </div>
+            <form onsubmit="savePlan(event)">
+                <div class="form-group">
+                    <label>计划名称</label>
+                    <input type="text" id="planName" required>
+                </div>
+                <div class="form-group">
+                    <label>开始日期</label>
+                    <input type="date" id="planStartDate" required>
+                </div>
+                <div class="form-group">
+                    <label>循环周数</label>
+                    <input type="number" id="planWeeks" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label>每周训练天数</label>
+                    <input type="number" id="planDays" min="1" value="3" required>
+                </div>
+                <div id="planDaysContainer"></div>
+                <button type="button" class="btn btn-secondary" onclick="generatePlanDays()">生成日程</button>
+                <button type="submit" class="btn btn-primary">保存计划</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="trainingModal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>记录训练</h3>
+                <span class="close" onclick="closeModal('trainingModal')">&times;</span>
+            </div>
+            <div class="training-form">
+                <div class="form-group">
+                    <label>选择动作</label>
+                    <select id="trainingExercise">
+                        <option value="">选择动作</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="addTrainingSet()">+ 添加组</button>
+                <div id="trainingSetsContainer"></div>
+                <button type="button" class="btn btn-primary" onclick="saveTrainingRecord()">保存记录</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="weightModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>记录体重</h3>
+                <span class="close" onclick="closeModal('weightModal')">&times;</span>
+            </div>
+            <form onsubmit="saveWeight(event)">
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="weightDate" required>
+                </div>
+                <div class="form-group">
+                    <label>体重 (kg)</label>
+                    <input type="number" id="weightValue" step="0.1" min="30" required>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>本周训练报告</h3>
+                <span class="close" onclick="closeModal('reportModal')">&times;</span>
+            </div>
+            <pre id="reportContent" class="report-content"></pre>
+            <button class="btn btn-primary" onclick="copyReport()">复制报告</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
